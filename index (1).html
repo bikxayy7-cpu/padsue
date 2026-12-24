@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PadSue</title>
+<meta name="claude:search" content="PadSue is a clickable prototype of a short-video app. You swipe through sample clips, like them, switch language between Thai, Lao and English, and try sign-up and posting screens. Blue and white.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;700&family=Noto+Sans+Thai:wght@400;700&display=swap">
+<style>
+:root{--blue:#0878e8;--bg:#fff;--ink:#0a2540;--line:#d5e6fa;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#081a30;--ink:#eef6ff;--line:#1d3a5f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#081a30;--ink:#eef6ff;--line:#1d3a5f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Noto Sans Thai','Noto Sans Lao',sans-serif;display:flex;flex-direction:column;max-width:480px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 14px}
+header b{font-size:24px;color:var(--blue)}
+button,input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+main{flex:1;min-height:0}
+section{height:100%;overflow:auto}
+[hidden]{display:none!important}
+#feed{scroll-snap-type:y mandatory}
+.clip{height:100%;scroll-snap-align:start;position:relative;display:grid;place-items:center;font-size:96px;background:#bfe0ff}
+.clip p{position:absolute;left:14px;right:80px;bottom:12px;margin:0;font-size:16px;color:#0a2540}
+.act{position:absolute;right:10px;bottom:14px;display:grid;gap:10px}
+.act button{font-size:14px;background:#fff;color:#0a2540;min-width:60px}
+.act .on{background:var(--blue);color:#fff}
+.form{padding:20px;display:grid;gap:12px;align-content:start}
+.main{background:var(--blue);color:#fff;border:0;font-weight:700}
+video{max-width:100%;max-height:45vh}
+nav{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+nav button{border:0;border-radius:0;padding:12px}
+nav .on{color:var(--blue);font-weight:700}
+#sheet{border-top:1px solid var(--line);padding:8px 12px;display:grid;gap:8px}
+#close{justify-self:end}
+#list{margin:0;padding-left:18px;max-height:25vh;overflow:auto;overflow-wrap:anywhere}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-width:0}
+.clip video{width:100%;height:100%;max-height:none;object-fit:contain;min-height:0}
+.clip{overflow:hidden;grid-template:100%/100%}
+.clip b{position:absolute;left:14px;top:10px;font-size:16px;color:#0a2540;background:#fff;padding:2px 8px;border-radius:8px}
+.clip span.cap{position:absolute;left:14px;right:14px;bottom:64px;justify-self:start;font-size:16px;color:#0a2540;background:#fff;padding:2px 8px;border-radius:8px;overflow-wrap:anywhere;pointer-events:none}
+#prof{display:grid;gap:14px}
+.top{display:flex;gap:14px;align-items:center;background:var(--blue);color:#fff;padding:16px;border-radius:20px}
+.ava{width:76px;height:76px;flex:none;border-radius:20px;background:#fff;color:#0878e8;display:grid;place-items:center;font-size:32px;overflow:hidden}
+.ava img{width:100%;height:100%;object-fit:cover}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-bottom:1px solid var(--line);padding-bottom:10px}
+.ed{margin:0;overflow-wrap:anywhere}
+[contenteditable=true]{outline:2px dashed currentColor}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#grid video{width:100%;aspect-ratio:3/4;object-fit:cover}
+</style>
+</head>
+<body>
+<header><b style="display:flex;align-items:center;gap:8px"><svg width="32" height="32" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="110" fill="#0878e8"/><g fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"><path d="M176 158 256 90l80 68"/><path d="M126 270q130 250 260 0z" fill="#fff"/><path d="M172 238l34-30 34 30M272 238l34-30 34 30" stroke-width="28"/></g></svg>PadSue</b><select id="lang" aria-label="Language"><option value="0">ไทย</option><option value="1">ລາວ</option><option value="2">English</option></select></header>
+<main>
+<section id="feed"></section>
+<section id="post" class="form" hidden>
+<b data-t="pick"></b><input type="file" id="file" accept="video/*"><video id="pv" controls playsinline hidden></video><div id="msg" role="status"></div><input id="cap" maxlength="80"><button class="main" id="up" data-t="add" hidden></button>
+</section>
+<section id="me" class="form" hidden>
+<b data-t="join"></b>
+<div id="prof" hidden>
+<div class="top"><label class="ava"><span>+</span><img id="ph" alt="" hidden><input type="file" id="phin" accept="image/*" hidden></label><div><b class="ed">Xayy Bik</b><br><span id="handle"></span></div></div>
+<div class="stats"><div><b id="cnt">0</b><br><span data-t="mine"></span></div><div><b>0</b><br><span data-t="fr"></span></div><div><b>0</b><br><span data-t="fg"></span></div></div>
+<p class="ed">PadSue 😄</p>
+<button id="edit" data-t="edit" aria-pressed="false"></button>
+<div id="grid"></div>
+<button id="out" data-t="out"></button>
+</div><input type="tel" placeholder="020 XXXX XXXX" aria-label="Phone"><button class="main" data-t="phone"></button><button data-t="google"></button><div id="note" role="status"></div>
+</section>
+</main>
+<div id="sheet" hidden><button id="close" aria-label="Close">✕</button><ul id="list"></ul><div class="row"><input id="ct" maxlength="200" aria-label="Comment"><button class="main" id="send" data-t="send"></button></div></div>
+<nav><button data-v="feed" data-t="home" class="on"></button><button data-v="post" data-t="add"></button><button data-v="me" data-t="profile"></button></nav>
+<script>
+const T={home:['หน้าแรก','ໜ້າຫຼັກ','Home'],add:['ลงคลิป','ລົງຄລິບ','Post'],profile:['โปรไฟล์','ໂປຣໄຟລ໌','Profile'],
+pick:['เลือกคลิปไม่เกิน 60 วินาที','ເລືອກຄລິບບໍ່ເກີນ 60 ວິນາທີ','Choose a clip up to 60 seconds'],
+join:['สมัครเข้าใช้','ສະໝັກເຂົ້າໃຊ້','Sign up'],phone:['ใช้เบอร์โทร','ໃຊ້ເບີໂທ','Continue with phone'],google:['ใช้บัญชี Google','ໃຊ້ບັນຊີ Google','Continue with Google'],
+demo:['นี่เป็นตัวอย่าง ยังสมัครจริงไม่ได้','ນີ້ແມ່ນຕົວຢ່າງ ຍັງສະໝັກແທ້ບໍ່ໄດ້','This is a demo. Sign-up does not work yet.'],
+long:['คลิปยาวเกิน 60 วินาที','ຄລິບຍາວເກີນ 60 ວິນາທີ','This clip is over 60 seconds'],
+ok:['ดูตัวอย่างได้ คลิปยังไม่ถูกอัปโหลด','ເບິ່ງຕົວຢ່າງໄດ້ ຄລິບຍັງບໍ່ຖືກອັບໂຫຼດ','Preview only. Nothing is uploaded.'],
+try:['เข้าบัญชีตัวอย่าง','ເຂົ້າບັນຊີຕົວຢ່າງ','Use demo account'],mine:['คลิป','ຄລິບ','Clips'],fr:['ผู้ติดตาม','ຜູ້ຕິດຕາມ','Followers'],fg:['กำลังติดตาม','ກຳລັງຕິດຕາມ','Following'],edit:['แก้ไขโปรไฟล์','ແກ້ໄຂໂປຣໄຟລ໌','Edit profile'],out:['ออกจากระบบ','ອອກຈາກລະບົບ','Sign out'],send:['ส่ง','ສົ່ງ','Send'],like:['ถูกใจ','ຖືກໃຈ','Like'],report:['รายงาน','ລາຍງານ','Report'],done:['ตัวอย่าง: ยังไม่ส่งจริง','ຕົວຢ່າງ','Demo only']};
+const C=[['🐱',['แมวไม่ยอมตื่น','ແມວບໍ່ຍອມຕື່ນ','The cat refuses to wake up']],['🍜',['กินเผ็ดครั้งแรก','ກິນເຜັດຄັ້ງທຳອິດ','First time eating spicy']],['💃',['เต้นผิดจังหวะ','ເຕັ້ນຜິດຈັງຫວະ','Dancing off the beat']]];
+let l=0;
+const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
+$('#feed').innerHTML=C.map(c=>`<div class="clip">${c[0]}<p></p><div class="act"><button class="like" aria-pressed="false">♥<br><span data-t="like"></span></button><button class="com" aria-label="Comment">💬<br><span class="n">0</span></button><button class="rep" data-t="report"></button></div></div>`).join('');
+function draw(){$('#cap').placeholder=['ตั้งชื่อคลิป','ຕັ້ງຊື່ຄລິບ','Name your clip'][l];all('[data-t]').forEach(e=>e.textContent=T[e.dataset.t][l]);all('.clip p').forEach((p,i)=>p.textContent=C[i][1][l]);$('#msg').textContent=$('#note').textContent=''}
+$('#lang').onchange=e=>{l=+e.target.value;draw()};
+all('nav button').forEach(b=>b.onclick=()=>{all('nav button').forEach(x=>x.classList.toggle('on',x===b));all('section').forEach(s=>s.hidden=s.id!==b.dataset.v)});
+all('.like').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.classList.toggle('on')));
+all('.rep').forEach(b=>b.onclick=()=>{b.removeAttribute('data-t');b.textContent=T.done[l]});
+all('#me button').forEach(b=>b.onclick=()=>$('#note').textContent=T.demo[l]);
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const v=$('#pv');v.src=URL.createObjectURL(f);v.onloadedmetadata=()=>{const bad=v.duration>60;v.hidden=bad;$('#msg').textContent=T[bad?'long':'ok'][l]}};
+const K=C.map(()=>[]);let cur=0;
+function show(){$('#list').replaceChildren(...K[cur].map(t=>{const li=document.createElement('li');li.textContent=t;return li}))}
+all('.com').forEach((b,i)=>b.onclick=()=>{cur=i;show();$('#sheet').hidden=false});
+$('#close').onclick=()=>$('#sheet').hidden=true;
+$('#send').onclick=()=>{const t=$('#ct').value.trim();if(!t)return;K[cur].push(t);$('#ct').value='';all('.com .n')[cur].textContent=K[cur].length;show()};
+all('nav button').forEach(b=>b.addEventListener('click',()=>$('#sheet').hidden=true));
+$('#file').addEventListener('change',()=>$('#up').hidden=true);
+$('#pv').addEventListener('loadedmetadata',e=>$('#up').hidden=e.target.duration>60);
+$('#up').onclick=()=>{const d=document.createElement('div');d.className='clip';const v=document.createElement('video');v.src=$('#pv').src;v.controls=true;v.playsInline=true;const n=document.createElement('b');n.textContent=$('#handle').textContent||'PadSue';d.append(v,n);const name=$('#cap').value.trim();if(name){const s=document.createElement('span');s.className='cap';s.textContent=name;d.append(s)}$('#cap').value='';$('#feed').prepend(d);$('#up').hidden=$('#pv').hidden=true;$('#file').value='';$('#msg').textContent='';$('nav [data-v="feed"]').click();$('#feed').scrollTop=0};
+$('#phin').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=$('#ph');i.src=URL.createObjectURL(f);i.hidden=false;$('.ava span').hidden=true};
+$('#edit').onclick=e=>{const on=e.target.classList.toggle('main');e.target.setAttribute('aria-pressed',on);all('.ed').forEach(x=>x.contentEditable=on)};
+$('#up').addEventListener('click',()=>{const t=$('#feed video').cloneNode();t.controls=false;t.muted=true;$('#grid').prepend(t);$('#cnt').textContent=$('#grid').children.length});
+$('#up').addEventListener('click',()=>{const made=[$('#feed video'),$('#grid video')],s=document.createElement('video');s.muted=true;s.playsInline=true;s.preload='auto';s.onloadeddata=()=>s.currentTime=Math.min(.5,(s.duration||1)/2);s.onseeked=()=>{const c=document.createElement('canvas');c.width=s.videoWidth;c.height=s.videoHeight;c.getContext('2d').drawImage(s,0,0);const url=c.toDataURL('image/jpeg',.7);made.forEach(v=>v&&(v.poster=url))};s.src=made[0].src;s.load()});
+draw();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const auth=getAuth(initializeApp({apiKey:"AIzaSyDKMqdAywuWj30-Ai8Uym-jfccOjSwUQJo",authDomain:"padsue.firebaseapp.com",projectId:"padsue",appId:"1:221350133265:web:204f0793f046f1bee13bb0"}));
+const q=s=>document.querySelector(s);
+q('[data-t="google"]').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>q('#note').textContent=e.code);
+q('#out').onclick=()=>signOut(auth).then(()=>location.reload());
+onAuthStateChanged(auth,u=>{if(!u)return;
+q('#handle').textContent='@'+(u.displayName||'user').replace(/\s+/g,'').toLowerCase();
+document.querySelectorAll('#me>*').forEach(x=>x.hidden=x.id!=='prof');
+q('.top b.ed').textContent=u.displayName||'PadSue';
+if(u.photoURL){q('#ph').src=u.photoURL;q('#ph').hidden=false;q('.ava span').hidden=true}});
+</script>
+</body>
+</html>
