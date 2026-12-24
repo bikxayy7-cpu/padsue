@@ -59,13 +59,14 @@ nav .on{color:var(--blue);font-weight:700}
 <b data-t="pick"></b><input type="file" id="file" accept="video/*"><video id="pv" controls playsinline hidden></video><div id="msg" role="status"></div><input id="cap" maxlength="80"><button class="main" id="up" data-t="add" hidden></button>
 </section>
 <section id="me" class="form" hidden>
-<b data-t="join"></b><button class="main" id="demo" data-t="try"></button><b id="who" hidden>@demo</b>
+<b data-t="join"></b>
 <div id="prof" hidden>
-<div class="top"><label class="ava"><span>+</span><img id="ph" alt="" hidden><input type="file" id="phin" accept="image/*" hidden></label><div><b class="ed">Xayy Bik</b><br>@demo</div></div>
+<div class="top"><label class="ava"><span>+</span><img id="ph" alt="" hidden><input type="file" id="phin" accept="image/*" hidden></label><div><b class="ed">Xayy Bik</b><br><span id="handle"></span></div></div>
 <div class="stats"><div><b id="cnt">0</b><br><span data-t="mine"></span></div><div><b>0</b><br><span data-t="fr"></span></div><div><b>0</b><br><span data-t="fg"></span></div></div>
 <p class="ed">PadSue 😄</p>
 <button id="edit" data-t="edit" aria-pressed="false"></button>
 <div id="grid"></div>
+<button id="out" data-t="out"></button>
 </div><input type="tel" placeholder="020 XXXX XXXX" aria-label="Phone"><button class="main" data-t="phone"></button><button data-t="google"></button><div id="note" role="status"></div>
 </section>
 </main>
@@ -78,7 +79,7 @@ join:['สมัครเข้าใช้','ສະໝັກເຂົ້າໃ�
 demo:['นี่เป็นตัวอย่าง ยังสมัครจริงไม่ได้','ນີ້ແມ່ນຕົວຢ່າງ ຍັງສະໝັກແທ້ບໍ່ໄດ້','This is a demo. Sign-up does not work yet.'],
 long:['คลิปยาวเกิน 60 วินาที','ຄລິບຍາວເກີນ 60 ວິນາທີ','This clip is over 60 seconds'],
 ok:['ดูตัวอย่างได้ คลิปยังไม่ถูกอัปโหลด','ເບິ່ງຕົວຢ່າງໄດ້ ຄລິບຍັງບໍ່ຖືກອັບໂຫຼດ','Preview only. Nothing is uploaded.'],
-try:['เข้าบัญชีตัวอย่าง','ເຂົ້າບັນຊີຕົວຢ່າງ','Use demo account'],mine:['คลิป','ຄລິບ','Clips'],fr:['ผู้ติดตาม','ຜູ້ຕິດຕາມ','Followers'],fg:['กำลังติดตาม','ກຳລັງຕິດຕາມ','Following'],edit:['แก้ไขโปรไฟล์','ແກ້ໄຂໂປຣໄຟລ໌','Edit profile'],send:['ส่ง','ສົ່ງ','Send'],like:['ถูกใจ','ຖືກໃຈ','Like'],report:['รายงาน','ລາຍງານ','Report'],done:['ตัวอย่าง: ยังไม่ส่งจริง','ຕົວຢ່າງ','Demo only']};
+try:['เข้าบัญชีตัวอย่าง','ເຂົ້າບັນຊີຕົວຢ່າງ','Use demo account'],mine:['คลิป','ຄລິບ','Clips'],fr:['ผู้ติดตาม','ຜູ້ຕິດຕາມ','Followers'],fg:['กำลังติดตาม','ກຳລັງຕິດຕາມ','Following'],edit:['แก้ไขโปรไฟล์','ແກ້ໄຂໂປຣໄຟລ໌','Edit profile'],out:['ออกจากระบบ','ອອກຈາກລະບົບ','Sign out'],send:['ส่ง','ສົ່ງ','Send'],like:['ถูกใจ','ຖືກໃຈ','Like'],report:['รายงาน','ລາຍງານ','Report'],done:['ตัวอย่าง: ยังไม่ส่งจริง','ຕົວຢ່າງ','Demo only']};
 const C=[['🐱',['แมวไม่ยอมตื่น','ແມວບໍ່ຍອມຕື່ນ','The cat refuses to wake up']],['🍜',['กินเผ็ดครั้งแรก','ກິນເຜັດຄັ້ງທຳອິດ','First time eating spicy']],['💃',['เต้นผิดจังหวะ','ເຕັ້ນຜິດຈັງຫວະ','Dancing off the beat']]];
 let l=0;
 const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
@@ -96,10 +97,9 @@ all('.com').forEach((b,i)=>b.onclick=()=>{cur=i;show();$('#sheet').hidden=false}
 $('#close').onclick=()=>$('#sheet').hidden=true;
 $('#send').onclick=()=>{const t=$('#ct').value.trim();if(!t)return;K[cur].push(t);$('#ct').value='';all('.com .n')[cur].textContent=K[cur].length;show()};
 all('nav button').forEach(b=>b.addEventListener('click',()=>$('#sheet').hidden=true));
-$('#demo').onclick=()=>{all('#me>*').forEach(x=>x.hidden=x.id!=='prof')};
 $('#file').addEventListener('change',()=>$('#up').hidden=true);
 $('#pv').addEventListener('loadedmetadata',e=>$('#up').hidden=e.target.duration>60);
-$('#up').onclick=()=>{const d=document.createElement('div');d.className='clip';const v=document.createElement('video');v.src=$('#pv').src;v.controls=true;v.playsInline=true;const n=document.createElement('b');n.textContent='@demo';d.append(v,n);const name=$('#cap').value.trim();if(name){const s=document.createElement('span');s.className='cap';s.textContent=name;d.append(s)}$('#cap').value='';$('#feed').prepend(d);$('#up').hidden=$('#pv').hidden=true;$('#file').value='';$('#msg').textContent='';$('nav [data-v="feed"]').click();$('#feed').scrollTop=0};
+$('#up').onclick=()=>{const d=document.createElement('div');d.className='clip';const v=document.createElement('video');v.src=$('#pv').src;v.controls=true;v.playsInline=true;const n=document.createElement('b');n.textContent=$('#handle').textContent||'PadSue';d.append(v,n);const name=$('#cap').value.trim();if(name){const s=document.createElement('span');s.className='cap';s.textContent=name;d.append(s)}$('#cap').value='';$('#feed').prepend(d);$('#up').hidden=$('#pv').hidden=true;$('#file').value='';$('#msg').textContent='';$('nav [data-v="feed"]').click();$('#feed').scrollTop=0};
 $('#phin').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=$('#ph');i.src=URL.createObjectURL(f);i.hidden=false;$('.ava span').hidden=true};
 $('#edit').onclick=e=>{const on=e.target.classList.toggle('main');e.target.setAttribute('aria-pressed',on);all('.ed').forEach(x=>x.contentEditable=on)};
 $('#up').addEventListener('click',()=>{const t=$('#feed video').cloneNode();t.controls=false;t.muted=true;$('#grid').prepend(t);$('#cnt').textContent=$('#grid').children.length});
@@ -108,11 +108,13 @@ draw();
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const auth=getAuth(initializeApp({apiKey:"AIzaSyDKMqdAywuWj30-Ai8Uym-jfccOjSwUQJo",authDomain:"padsue.firebaseapp.com",projectId:"padsue",appId:"1:221350133265:web:204f0793f046f1bee13bb0"}));
 const q=s=>document.querySelector(s);
 q('[data-t="google"]').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>q('#note').textContent=e.code);
+q('#out').onclick=()=>signOut(auth).then(()=>location.reload());
 onAuthStateChanged(auth,u=>{if(!u)return;
+q('#handle').textContent='@'+(u.displayName||'user').replace(/\s+/g,'').toLowerCase();
 document.querySelectorAll('#me>*').forEach(x=>x.hidden=x.id!=='prof');
 q('.top b.ed').textContent=u.displayName||'PadSue';
 if(u.photoURL){q('#ph').src=u.photoURL;q('#ph').hidden=false;q('.ava span').hidden=true}});
