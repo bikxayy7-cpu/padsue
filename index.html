@@ -107,9 +107,11 @@ $('#up').addEventListener('click',()=>{const made=[$('#feed video'),$('#grid vid
 draw();
 </script>
 <script type="module">
+import {getFirestore,doc,getDoc,setDoc,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-const auth=getAuth(initializeApp({apiKey:"AIzaSyDKMqdAywuWj30-Ai8Uym-jfccOjSwUQJo",authDomain:"padsue.firebaseapp.com",projectId:"padsue",appId:"1:221350133265:web:204f0793f046f1bee13bb0"}));
+const app=initializeApp({apiKey:"AIzaSyDKMqdAywuWj30-Ai8Uym-jfccOjSwUQJo",authDomain:"padsue.firebaseapp.com",projectId:"padsue",appId:"1:221350133265:web:204f0793f046f1bee13bb0"});
+const auth=getAuth(app),db=getFirestore(app);
 const q=s=>document.querySelector(s);
 q('[data-t="google"]').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>q('#note').textContent=e.code);
 q('#out').onclick=()=>signOut(auth).then(()=>location.reload());
@@ -118,6 +120,24 @@ q('#handle').textContent='@'+(u.displayName||'user').replace(/\s+/g,'').toLowerC
 document.querySelectorAll('#me>*').forEach(x=>x.hidden=x.id!=='prof');
 q('.top b.ed').textContent=u.displayName||'PadSue';
 if(u.photoURL){q('#ph').src=u.photoURL;q('#ph').hidden=false;q('.ava span').hidden=true}});
+const login=['เข้าสู่ระบบที่หน้าโปรไฟล์ก่อน','ເຂົ້າສູ່ລະບົບທີ່ໜ້າໂປຣໄຟລ໌ກ່ອນ','Sign in on the Profile page first'];
+onSnapshot(query(collection(db,'comments'),orderBy('at','desc'),limit(200)),s=>{
+K.forEach(a=>a.length=0);
+s.docs.slice().reverse().forEach(d=>{const c=d.data();if(K[c.clip])K[c.clip].push(c.name+': '+c.text)});
+document.querySelectorAll('.com .n').forEach((n,i)=>n.textContent=K[i].length);
+show()},e=>console.error(e));
+q('#send').onclick=async()=>{const box=q('#ct'),text=box.value.trim(),u=auth.currentUser;
+if(!u){box.value='';box.placeholder=login[l];return}
+if(!text)return;box.value='';
+try{await addDoc(collection(db,'comments'),{uid:u.uid,name:(q('.top b.ed').textContent.trim()||'user').slice(0,60),clip:String(cur),text:text.slice(0,200),at:serverTimestamp()})}
+catch(e){box.value=text;alert(e.code)}};
+onAuthStateChanged(auth,async u=>{if(!u)return;
+try{const s=await getDoc(doc(db,'users',u.uid));if(s.exists()){q('.top b.ed').textContent=s.data().name;q('p.ed').textContent=s.data().bio}}
+catch(e){alert(e.code)}});
+q('#edit').addEventListener('click',async()=>{const u=auth.currentUser;
+if(!u||q('#edit').classList.contains('main'))return;
+try{await setDoc(doc(db,'users',u.uid),{name:q('.top b.ed').textContent.trim().slice(0,60),bio:q('p.ed').textContent.trim().slice(0,200)})}
+catch(e){alert(e.code)}});
 </script>
 </body>
 </html>
